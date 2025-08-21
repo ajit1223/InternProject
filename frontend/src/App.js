@@ -19,7 +19,7 @@ function App() {
   return (
     <>
       <Routes>
-        {/* Public routes */}
+          {/* Public routes */}
         <Route path="/" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
 

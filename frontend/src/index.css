@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* Global font + smooth transitions */
-body {
+/* body {
     @apply bg-light text-gray-800 font-sans antialiased;
 }
 
@@ -16,4 +16,4 @@ h4 {
 
 button {
     @apply transition-colors duration-200;
-}
+} */
