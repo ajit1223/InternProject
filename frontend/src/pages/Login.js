@@ -14,23 +14,14 @@ export default function Login() {
         e.preventDefault();
         try {
             const res = await API.post("/auth/login", { email, password });
-
-            // Assume backend returns: { token, role, user }
             const userData = {
                 token: res.data.token,
                 role: res.data.user.role,
                 email: res.data.user.email,
             };
-
-            // Save user via AuthContext
             login(userData);
-
-            // Redirect based on role
-            if (userData.role === "ADMIN") {
-                navigate("/admin");
-            } else {
-                navigate("/dashboard");
-            }
+            if (userData.role === "ADMIN") navigate("/admin");
+            else navigate("/dashboard");
         } catch (err) {
             console.error(err);
             setError("Invalid credentials");
@@ -38,37 +29,49 @@ export default function Login() {
     };
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-100">
-            <form
-                onSubmit={handleSubmit}
-                className="bg-white p-6 rounded-lg shadow-md w-80"
-            >
-                <h2 className="text-2xl font-bold mb-4 text-center">Login</h2>
-                {error && <p className="text-red-500 mb-2">{error}</p>}
+        <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-100 via-white to-blue-50">
+            <div className="bg-white shadow-xl rounded-2xl p-8 w-full max-w-md">
+                <h2 className="text-3xl font-extrabold text-center text-gray-800 mb-6">
+                    Welcome Back 👋
+                </h2>
+                {error && <p className="text-red-500 mb-4 text-center">{error}</p>}
 
-                <input
-                    type="email"
-                    placeholder="Email"
-                    className="w-full p-2 border rounded mb-3"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                />
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <input
+                        type="email"
+                        placeholder="Email"
+                        className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                    />
+                    <input
+                        type="password"
+                        placeholder="Password"
+                        className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                    />
+                    <button
+                        type="submit"
+                        className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+                    >
+                        Login
+                    </button>
+                </form>
 
-                <input
-                    type="password"
-                    placeholder="Password"
-                    className="w-full p-2 border rounded mb-3"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                />
-
-                <button
-                    type="submit"
-                    className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700"
-                >
-                    Login
-                </button>
-            </form>
+                <p className="text-sm text-gray-600 text-center mt-6">
+                    Don’t have an account?{" "}
+                    <button
+                        type="button"
+                        onClick={() => navigate("/signup")}
+                        className="text-blue-600 font-medium hover:underline"
+                    >
+                        Sign up
+                    </button>
+                </p>
+            </div>
         </div>
     );
 }

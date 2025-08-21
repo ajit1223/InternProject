@@ -11,20 +11,24 @@ export default function AdminDashboard() {
     const [storeName, setStoreName] = useState("");
     const [userData, setUserData] = useState({ name: "", email: "", password: "", role: "USER" });
 
+    // Edit state
+    const [editUser, setEditUser] = useState(null);
+    const [editStore, setEditStore] = useState(null);
+
     useEffect(() => {
         fetchDashboard();
     }, []);
 
     const fetchDashboard = async () => {
         try {
-            const user = JSON.parse(localStorage.getItem("user"));
-            if (!user?.token) {
+            const token = localStorage.getItem("token");
+            if (!token) {
                 setError("Unauthorized. Please login again.");
                 return;
             }
 
             const res = await API.get("/admin/dashboard", {
-                headers: { Authorization: `Bearer ${user.token}` },
+                headers: { Authorization: `Bearer ${token}` },
             });
             setDashboard(res.data);
         } catch (err) {
@@ -37,40 +41,72 @@ export default function AdminDashboard() {
         e.preventDefault();
         try {
             setLoading(true);
-            const user = JSON.parse(localStorage.getItem("user"));
+            const token = localStorage.getItem("token");
             await API.post(
-                "/admin/add-store",
-                { name: storeName },
-                { headers: { Authorization: `Bearer ${user.token}` } }
+                "/admin/stores",
+                { name: storeName, address: "Default Address", ownerId: null },
+                { headers: { Authorization: `Bearer ${token}` } }
             );
             alert("Store added successfully!");
             setStoreName("");
-            fetchDashboard(); // refresh stats
+            fetchDashboard();
         } catch (err) {
-            alert(err.response?.data?.message || "Failed to add store");
+            alert(err.response?.data?.error || "Failed to add store");
         } finally {
             setLoading(false);
         }
     };
 
-    // Add user (normal/admin)
+    // Add user
     const handleAddUser = async (e) => {
         e.preventDefault();
         try {
             setLoading(true);
-            const user = JSON.parse(localStorage.getItem("user"));
+            const token = localStorage.getItem("token");
             await API.post(
-                "/admin/add-user",
+                "/admin/users",
                 userData,
-                { headers: { Authorization: `Bearer ${user.token}` } }
+                { headers: { Authorization: `Bearer ${token}` } }
             );
             alert("User added successfully!");
             setUserData({ name: "", email: "", password: "", role: "USER" });
             fetchDashboard();
         } catch (err) {
-            alert(err.response?.data?.message || "Failed to add user");
+            alert(err.response?.data?.error || "Failed to add user");
         } finally {
             setLoading(false);
+        }
+    };
+
+    // Edit user
+    const handleUpdateUser = async (e) => {
+        e.preventDefault();
+        try {
+            const token = localStorage.getItem("token");
+            await API.put(`/admin/users/${editUser._id}`, editUser, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            alert("User updated successfully!");
+            setEditUser(null);
+            fetchDashboard();
+        } catch (err) {
+            alert(err.response?.data?.error || "Failed to update user");
+        }
+    };
+
+    // Edit store
+    const handleUpdateStore = async (e) => {
+        e.preventDefault();
+        try {
+            const token = localStorage.getItem("token");
+            await API.put(`/admin/stores/${editStore._id}`, editStore, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            alert("Store updated successfully!");
+            setEditStore(null);
+            fetchDashboard();
+        } catch (err) {
+            alert(err.response?.data?.error || "Failed to update store");
         }
     };
 
@@ -98,15 +134,9 @@ export default function AdminDashboard() {
 
                 {/* Dashboard Stats */}
                 <div className="grid grid-cols-3 gap-4">
-                    <div className="bg-white p-4 shadow rounded">
-                        Users: {dashboard.totalUsers}
-                    </div>
-                    <div className="bg-white p-4 shadow rounded">
-                        Stores: {dashboard.totalStores}
-                    </div>
-                    <div className="bg-white p-4 shadow rounded">
-                        Ratings: {dashboard.totalRatings}
-                    </div>
+                    <div className="bg-white p-4 shadow rounded">Users: {dashboard.totalUsers}</div>
+                    <div className="bg-white p-4 shadow rounded">Stores: {dashboard.totalStores}</div>
+                    <div className="bg-white p-4 shadow rounded">Ratings: {dashboard.totalRatings}</div>
                 </div>
 
                 {/* Add Store */}
@@ -165,8 +195,8 @@ export default function AdminDashboard() {
                             className="w-full border p-2 rounded"
                         >
                             <option value="USER">Normal User</option>
+                            <option value="OWNER">Owner</option>
                             <option value="ADMIN">Admin</option>
-                            <option value="ADMIN">Owner</option>
                         </select>
                         <button
                             type="submit"
@@ -177,6 +207,67 @@ export default function AdminDashboard() {
                         </button>
                     </form>
                 </div>
+
+                {/* Edit User */}
+                {editUser && (
+                    <div className="bg-yellow-50 p-6 shadow rounded">
+                        <h2 className="text-xl font-semibold mb-4">Edit User</h2>
+                        <form onSubmit={handleUpdateUser} className="space-y-4">
+                            <input
+                                type="text"
+                                value={editUser.name}
+                                onChange={(e) => setEditUser({ ...editUser, name: e.target.value })}
+                                className="w-full border p-2 rounded"
+                                required
+                            />
+                            <input
+                                type="email"
+                                value={editUser.email}
+                                onChange={(e) => setEditUser({ ...editUser, email: e.target.value })}
+                                className="w-full border p-2 rounded"
+                                required
+                            />
+                            <select
+                                value={editUser.role}
+                                onChange={(e) => setEditUser({ ...editUser, role: e.target.value })}
+                                className="w-full border p-2 rounded"
+                            >
+                                <option value="USER">Normal User</option>
+                                <option value="OWNER">Owner</option>
+                                <option value="ADMIN">Admin</option>
+                            </select>
+                            <button type="submit" className="bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700">
+                                Update User
+                            </button>
+                        </form>
+                    </div>
+                )}
+
+                {/* Edit Store */}
+                {editStore && (
+                    <div className="bg-yellow-50 p-6 shadow rounded">
+                        <h2 className="text-xl font-semibold mb-4">Edit Store</h2>
+                        <form onSubmit={handleUpdateStore} className="space-y-4">
+                            <input
+                                type="text"
+                                value={editStore.name}
+                                onChange={(e) => setEditStore({ ...editStore, name: e.target.value })}
+                                className="w-full border p-2 rounded"
+                                required
+                            />
+                            <input
+                                type="text"
+                                value={editStore.address}
+                                onChange={(e) => setEditStore({ ...editStore, address: e.target.value })}
+                                className="w-full border p-2 rounded"
+                                required
+                            />
+                            <button type="submit" className="bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700">
+                                Update Store
+                            </button>
+                        </form>
+                    </div>
+                )}
             </div>
         </div>
     );

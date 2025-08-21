@@ -12,6 +12,8 @@ import AdminAddUser from "./pages/AdminAddUser";
 import AdminAddStore from "./pages/AdminAddStore";
 import ChangePassword from "./pages/ChangePassword";
 import Dashboard from "./pages/Dashboard";
+import StoreList from "./pages/StoreList";
+import StoreDetails from "./pages/StoreDetails";
 
 function App() {
   return (
@@ -22,6 +24,22 @@ function App() {
         <Route path="/signup" element={<Signup />} />
 
         {/* User-only */}
+        <Route
+          path="/stores"
+          element={
+            <ProtectedRoute allowedRoles={["USER", "OWNER", "ADMIN"]}>
+              <StoreList />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/stores/:id"
+          element={
+            <ProtectedRoute allowedRoles={["USER", "OWNER", "ADMIN"]}>
+              <StoreDetails />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/user"
           element={
