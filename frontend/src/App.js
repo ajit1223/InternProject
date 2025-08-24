@@ -11,7 +11,6 @@ import AdminStores from "./pages/AdminStores";
 import AdminAddUser from "./pages/AdminAddUser";
 import AdminAddStore from "./pages/AdminAddStore";
 import ChangePassword from "./pages/ChangePassword";
-import Dashboard from "./pages/Dashboard";
 import StoreList from "./pages/StoreList";
 import StoreDetails from "./pages/StoreDetails";
 
@@ -19,7 +18,7 @@ function App() {
   return (
     <>
       <Routes>
-          {/* Public routes */}
+        {/* Public routes */}
         <Route path="/" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
 
@@ -111,10 +110,10 @@ function App() {
           }
         />
         <Route
-          path="/dashboard"
+          path="/UserDashboard"
           element={
             <ProtectedRoute allowedRoles={["USER", "ADMIN", "OWNER"]}>
-              <Dashboard />
+              <UserDashboard />
             </ProtectedRoute>
           }
         />

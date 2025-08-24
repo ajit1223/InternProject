@@ -21,7 +21,7 @@ export default function Login() {
             };
             login(userData);
             if (userData.role === "ADMIN") navigate("/admin");
-            else navigate("/dashboard");
+            else navigate("/UserDashboard");
         } catch (err) {
             console.error(err);
             setError("Invalid credentials");
